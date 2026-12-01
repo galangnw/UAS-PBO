@@ -1,0 +1,23 @@
+# Compiled Java classes and build folders
+*.class
+*.jar
+*.war
+*.ear
+bin/
+out/
+target/
+build/
+
+# IDE and editor files
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
