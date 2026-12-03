@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam nodesep 35
+skinparam ranksep 60
+
+actor "Petugas Parkir" as Petugas
+actor "Admin Kampus" as Admin
+actor "Pengendara" as Pengendara
+
+rectangle "SmartPark UNSIL" {
+  usecase "Login Sistem" as UC1
+  usecase "Pencatatan Kendaraan Masuk\n& Alokasi Slot" as UC2
+  usecase "Cek Ketersediaan Slot" as UC3
+  usecase "Tampilkan Peringatan\nParkir Penuh" as UC4
+  usecase "Pencatatan Kendaraan Keluar\n& Hitung Tarif Progresif" as UC5
+  usecase "Konfirmasi Pembayaran" as UC6
+  usecase "Monitoring Status Slot\nReal-Time" as UC7
+  usecase "Lihat Laporan Transaksi\n& Pendapatan" as UC10
+  usecase "Kelola Zona & Slot Parkir" as UC8
+  usecase "Kelola Tarif Progresif" as UC9
+}
+
+' Relasi Petugas Parkir (sisi kiri atas)
+Petugas --> UC1
+Petugas --> UC2
+Petugas --> UC5
+Petugas --> UC7
+Petugas --> UC10
+
+' Relasi Admin Kampus (sisi kiri bawah)
+Admin --> UC1
+Admin --> UC7
+Admin --> UC10
+Admin --> UC8
+Admin --> UC9
+
+' Relasi Include & Extend
+UC2 .> UC3 : <<include>>
+UC4 .> UC2 : <<extend>>
+UC5 .> UC6 : <<include>>
+
+' Relasi Pengendara (sisi kanan sejajar)
+UC2 -- Pengendara
+UC5 -- Pengendara
+@enduml
