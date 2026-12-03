@@ -1,0 +1,31 @@
+@startuml
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor #555555
+}
+skinparam ActivityDiamondBackgroundColor #FFFBE6
+skinparam ConditionEndStyle hline
+
+|Admin Kampus|
+start
+:Buka menu Pengaturan Master Parkir;
+:Pilih data zona/slot atau skema tarif;
+:Isi perubahan kapasitas atau nominal tarif;
+:Klik "Simpan Perubahan";
+
+|Sistem|
+:Validasi perubahan;
+if (Nilai valid?\n(tidak negatif dan kapasitas >= slot terisi)) then (tidak)
+  |Admin Kampus|
+  :Tampilkan pesan penolakan;
+  stop
+else (ya)
+endif
+
+|Sistem|
+:Perbarui data kapasitas zona\natau tarif progresif;
+
+|Admin Kampus|
+:Tampilkan konfirmasi tersimpan;
+stop
+@enduml
