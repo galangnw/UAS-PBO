@@ -1,0 +1,84 @@
+@startuml
+top to bottom direction
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 55
+
+abstract class Pengguna {
+  idPengguna
+  nama
+  username
+  password
+}
+
+class PetugasParkir {
+  shiftKerja
+}
+
+class AdminKampus {
+  jabatan
+}
+
+class TiketParkir {
+  kodeTiket
+  waktuMasuk
+  waktuKeluar
+  durasiJam
+  totalBiaya
+  statusTiket
+}
+
+class ZonaParkir {
+  kodeZona
+  namaZona
+  jenisKendaraan
+  kapasitasMaksimal
+}
+
+class SlotParkir {
+  nomorSlot
+  statusTerisi
+}
+
+class TarifProgresif {
+  idTarif
+  jenisKendaraan
+  tarifJamPertama
+  tarifJamBerikutnya
+}
+
+abstract class Kendaraan {
+  platNomor
+  jenisKendaraan
+}
+
+class Motor {
+}
+
+class Mobil {
+}
+
+' Hierarki Pengguna di paling atas
+Pengguna <|-- PetugasParkir
+Pengguna <|-- AdminKampus
+
+' Relasi utama dari Aktor ke Entitas
+PetugasParkir "1" -- "0..*" TiketParkir : memproses >
+AdminKampus "1" -- "1..*" ZonaParkir : mengelola >
+AdminKampus "1" -right- "1..*" TarifProgresif : mengatur >
+
+' Relasi Zona dan Slot di sisi kanan
+ZonaParkir "1" *-- "1..*" SlotParkir : memiliki >
+
+' Relasi TiketParkir ke Slot, Tarif, dan Kendaraan
+TiketParkir "0..1" -right- "1" SlotParkir : menempati >
+TiketParkir "0..*" -- "1" TarifProgresif : menggunakan >
+TiketParkir "0..*" -- "1" Kendaraan : mencatat >
+
+' Hierarki Kendaraan di paling bawah
+Kendaraan <|-- Motor
+Kendaraan <|-- Mobil
+@enduml

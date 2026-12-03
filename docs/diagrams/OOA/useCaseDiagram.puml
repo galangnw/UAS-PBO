@@ -44,4 +44,4 @@ UC5 .> UC6 : <<include>>
 ' Relasi Pengendara (sisi kanan sejajar)
 UC2 -- Pengendara
 UC5 -- Pengendara
-@enduml
+@endumls
