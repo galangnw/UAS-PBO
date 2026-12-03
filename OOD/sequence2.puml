@@ -1,0 +1,49 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+autonumber
+
+actor "Petugas Parkir" as Petugas
+participant "Antarmuka\n(Form Kendaraan Keluar)" as UI
+participant ":ParkingService" as PS
+participant ":TiketParkir" as T
+participant ":TarifProgresif" as Tarif
+participant ":SlotParkir" as Slot
+participant ":PenyimpananTiket" as Repo
+
+Petugas -> UI : input kode tiket / plat nomor,\nklik "Cari"
+
+opt input berupa plat nomor
+  UI -> PS : cariTiketAktifByPlat(plat)
+  PS --> UI : tiket (kodeTiket)
+end
+
+UI -> PS : kendaraanKeluar(kodeTiket)
+PS -> PS : cari tiket di tiketAktif
+
+alt tiket tidak ditemukan / sudah selesai (A1)
+  PS --> UI : throw TiketTidakValidException
+  UI --> Petugas : tampilkan pesan\n"Data Kendaraan Aktif Tidak Ditemukan"
+else tiket aktif ditemukan
+  PS -> PS : cari tarif sesuai jenis kendaraan
+  PS -> T : hitungTagihan(waktuKeluar, tarif)
+  T -> T : hitungDurasi()
+  T -> Tarif : hitungBiaya(durasiJam)
+  Tarif --> T : biaya
+  T --> PS : durasi dan totalBiaya terisi
+  PS --> UI : tiket
+  UI --> Petugas : tampilkan detail kendaraan, slot,\nwaktu masuk/keluar, durasi, total biaya
+
+  Petugas -> UI : terima pembayaran,\nklik "Selesaikan Transaksi"
+  UI -> PS : konfirmasiPembayaran(kodeTiket)
+  PS -> T : selesaikan()
+  note right of T : statusTiket = SELESAI
+  PS -> T : getSlot()
+  T --> PS : slot
+  PS -> Slot : kosongkan()
+  PS -> PS : hapus tiket dari tiketAktif
+  PS -> Repo : simpan(tiket)
+  PS --> UI : selesai
+  UI --> Petugas : tampilkan notifikasi\ntransaksi berhasil
+end
+@enduml
