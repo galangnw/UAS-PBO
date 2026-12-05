@@ -1,0 +1,217 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum JenisKendaraan {
+  MOTOR
+  MOBIL
+}
+enum StatusTiket {
+  AKTIF
+  SELESAI
+}
+
+abstract class Pengguna {
+  - idPengguna : String
+  - nama : String
+  - username : String
+  - password : String
+  + Pengguna(id : String, nama : String, username : String, password : String)
+  + login(username : String, password : String) : boolean
+  + {abstract} getHakAkses() : String
+  + {abstract} getMenuAkses() : List<String>
+}
+
+class AdminKampus {
+  - jabatan : String
+  + getHakAkses() : String
+  + getMenuAkses() : List<String>
+  + tambahZona(z : ZonaParkir) : void
+  + ubahKapasitas(z : ZonaParkir, kapasitas : int) : void
+  + ubahTarif(t : TarifProgresif, jamPertama : double, jamBerikutnya : double) : void
+}
+
+class PetugasParkir {
+  - shiftKerja : String
+  + getHakAkses() : String
+  + getMenuAkses() : List<String>
+}
+
+abstract class Kendaraan {
+  - platNomor : String
+  + Kendaraan(platNomor : String)
+  + getPlatNomor() : String
+  + {abstract} getJenis() : JenisKendaraan
+}
+
+class Motor {
+  + getJenis() : JenisKendaraan
+}
+
+class Mobil {
+  + getJenis() : JenisKendaraan
+}
+
+class ZonaParkir {
+  - kodeZona : String
+  - namaZona : String
+  - jenisKendaraan : JenisKendaraan
+  - kapasitasMaksimal : int
+  - daftarSlot : List<SlotParkir>
+  + tambahSlot(s : SlotParkir) : void
+  + cariSlotKosong() : SlotParkir
+  + hitungSlotTerisi() : int
+  + isPenuh() : boolean
+}
+
+class SlotParkir {
+  - nomorSlot : String
+  - statusTerisi : boolean
+  + isKosong() : boolean
+  + tandaiTerisi() : void
+  + kosongkan() : void
+}
+
+class TarifProgresif {
+  - idTarif : String
+  - jenisKendaraan : JenisKendaraan
+  - tarifJamPertama : double
+  - tarifJamBerikutnya : double
+  + hitungBiaya(durasiJam : int) : double
+}
+
+class TiketParkir {
+  - kodeTiket : String
+  - waktuMasuk : LocalDateTime
+  - waktuKeluar : LocalDateTime
+  - durasiJam : int
+  - totalBiaya : double
+  - statusTiket : StatusTiket
+  + hitungDurasi() : int
+  + hitungTagihan(waktuKeluar : LocalDateTime, tarif : TarifProgresif) : void
+  + selesaikan() : void
+  + getTotalBiaya() : double
+  + getSlot() : SlotParkir
+}
+
+class ParkingService {
+  - daftarZona : List<ZonaParkir>
+  - daftarTarif : List<TarifProgresif>
+  - tiketAktif : Map<String, TiketParkir>
+  + cekKetersediaan(j : JenisKendaraan) : boolean
+  + cariTiketAktifByPlat(plat : String) : TiketParkir
+  + kendaraanMasuk(k : Kendaraan, p : PetugasParkir) : TiketParkir
+  + kendaraanKeluar(kodeTiket : String) : TiketParkir
+  + konfirmasiPembayaran(kodeTiket : String) : void
+  + getStatusSlot() : List<ZonaParkir>
+  + pulihkanDariPenyimpanan() : void
+}
+
+class LaporanService {
+  + totalPendapatan(dari : LocalDate, sampai : LocalDate) : double
+  + daftarTransaksi(dari : LocalDate, sampai : LocalDate) : List<TiketParkir>
+}
+
+interface PenyimpananTiket {
+  + simpan(t : TiketParkir) : void
+  + cariByKode(kode : String) : TiketParkir
+  + semua() : List<TiketParkir>
+}
+
+class FilePenyimpananTiket {
+  - filePath : String
+  + simpan(t : TiketParkir) : void
+  + cariByKode(kode : String) : TiketParkir
+  + semua() : List<TiketParkir>
+}
+
+class PenyimpananTiketMemori {
+  - daftarTiket : List<TiketParkir>
+  + simpan(t : TiketParkir) : void
+  + cariByKode(kode : String) : TiketParkir
+  + semua() : List<TiketParkir>
+}
+
+class DatabasePenyimpananTiket {
+  - koneksi : KoneksiDatabase
+  + simpan(t : TiketParkir) : void
+  + cariByKode(kode : String) : TiketParkir
+  + semua() : List<TiketParkir>
+}
+
+class DatabasePenyimpananMaster {
+  - koneksi : KoneksiDatabase
+  + pastikanDataAwal(...) : void
+  + muatSemuaZona() : List<ZonaParkir>
+  + muatSemuaTarif() : List<TarifProgresif>
+  + muatSemuaPengguna(daftarZona : List<ZonaParkir>) : List<Pengguna>
+  + simpanZonaDanSlot(z : ZonaParkir) : void
+  + simpanTarif(t : TarifProgresif) : void
+}
+
+class KoneksiDatabase {
+  - host : String
+  - port : int
+  - database : String
+  - username : String
+  - password : String
+  + bukaKoneksi() : Connection
+  + inisialisasiSkema() : void
+}
+
+class Exception <<java.lang>>
+
+class ParkirException {
+  + ParkirException(pesan : String)
+}
+class ParkingFullException {
+  + ParkingFullException(pesan : String)
+}
+class KendaraanSudahParkirException {
+  + KendaraanSudahParkirException(pesan : String)
+}
+class TiketTidakValidException {
+  + TiketTidakValidException(pesan : String)
+}
+
+' --- Inheritance / Generalization ---
+Pengguna <|-- AdminKampus
+Pengguna <|-- PetugasParkir
+Kendaraan <|-- Motor
+Kendaraan <|-- Mobil
+Exception <|-- ParkirException
+ParkirException <|-- ParkingFullException
+ParkirException <|-- KendaraanSudahParkirException
+ParkirException <|-- TiketTidakValidException
+
+' --- Realization ---
+PenyimpananTiket <|.. FilePenyimpananTiket
+PenyimpananTiket <|.. PenyimpananTiketMemori
+PenyimpananTiket <|.. DatabasePenyimpananTiket
+
+DatabasePenyimpananTiket --> KoneksiDatabase
+DatabasePenyimpananMaster --> KoneksiDatabase
+
+' --- Composition ---
+ZonaParkir "1" *-- "1..*" SlotParkir : memiliki
+
+' --- Aggregation ---
+ParkingService "1" o-- "1..*" ZonaParkir : mengelola
+ParkingService "1" o-- "1..*" TarifProgresif : menyimpan
+
+' --- Association ---
+AdminKampus "1" --> "1..*" ZonaParkir : mengelola
+AdminKampus "1" --> "1..*" TarifProgresif : mengatur
+PetugasParkir "1" --> "0..*" TiketParkir : memproses
+TiketParkir "0..*" --> "1" Kendaraan : mencatat
+TiketParkir "0..1" --> "1" SlotParkir : menempati
+TiketParkir "0..*" --> "1" TarifProgresif : menggunakan
+ParkingService --> PenyimpananTiket : menyimpan dan membaca
+LaporanService --> PenyimpananTiket : membaca
+
+' --- Dependency ---
+ParkingService ..> TiketParkir : <<create>>
+ParkingService ..> ParkingFullException : <<throws>>
+ParkingService ..> KendaraanSudahParkirException : <<throws>>
+ParkingService ..> TiketTidakValidException : <<throws>>
+@enduml
