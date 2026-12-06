@@ -1,15 +1,19 @@
 @startuml
+hide footbox
 skinparam sequenceMessageAlign center
 skinparam responseMessageBelowArrow true
 autonumber
 
+actor "Pengendara" as Pengendara
 actor "Petugas Parkir" as Petugas
 participant "Antarmuka\n(Form Kendaraan Masuk)" as UI
 participant ":ParkingService" as PS
 participant ":ZonaParkir" as Zona
 participant ":SlotParkir" as Slot
+participant ":KodeTiketGenerator" as Gen
 participant ":PenyimpananTiket" as Repo
 
+Pengendara -> Petugas : tiba di gerbang, sebutkan\nplat nomor dan jenis kendaraan
 Petugas -> UI : input plat nomor, pilih jenis,\nklik "Proses Masuk"
 create participant "k : Kendaraan\n(Motor / Mobil)" as K
 UI -> K : new Motor(plat) / new Mobil(plat)
@@ -23,22 +27,27 @@ alt plat masih berstatus aktif (A2, BR-06)
 else plat belum aktif
   PS -> K : getJenis()
   K --> PS : jenis
-  PS -> Zona : isPenuh()
-  Zona --> PS : status penuh
+  PS -> PS : cariZonaTersedia(jenis)
+  note right of PS : <<include>>\nCek Ketersediaan Slot
 
-  alt zona penuh (A1, BR-02)
+  alt tidak ada zona yang belum penuh (A1, BR-02)
     PS --> UI : throw ParkingFullException
     UI --> Petugas : tampilkan peringatan\n"Area Parkir Penuh untuk Jenis Kendaraan Ini"
-  else masih ada slot kosong
+    note right of UI : <<extend>>\nTampilkan Peringatan\nParkir Penuh
+  else zona tersedia
     PS -> Zona : cariSlotKosong()
     Zona --> PS : slot
     PS -> Slot : tandaiTerisi()
+    PS -> Gen : generate(penyimpanan, tiketAktif)
+    Gen --> PS : kodeTiket
     create participant "t : TiketParkir" as T
-    PS -> T : new TiketParkir(kode, waktuMasuk, kendaraan, slot)
+    PS -> T : new TiketParkir(kode, waktuMasuk, k, slot)
     PS -> PS : simpan t ke tiketAktif
     PS -> Repo : simpan(t)
+    note right of Repo : implementasi database juga\nmemperbarui status slot\ndalam satu transaksi
     PS --> UI : t
     UI --> Petugas : tampilkan kode tiket\ndan nomor slot
+    Petugas --> Pengendara : informasikan kode tiket\ndan nomor slot
   end
 end
 @enduml

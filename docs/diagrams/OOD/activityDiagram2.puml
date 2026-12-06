@@ -1,0 +1,52 @@
+@startuml
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor #555555
+}
+skinparam ActivityDiamondBackgroundColor #FFFBE6
+
+|Pengendara|
+start
+:Serahkan tiket atau sebutkan plat nomor;
+
+|Petugas Parkir|
+:Input kode tiket / plat nomor;
+:Klik "Cari";
+
+|Sistem|
+:Cari tiket aktif;
+if (Tiket aktif ditemukan?) then (tidak)
+  :Lempar TiketTidakValidException;
+  |Petugas Parkir|
+  :Tampilkan pesan\n"Data Kendaraan Aktif Tidak Ditemukan";
+  stop
+else (ya)
+endif
+
+|Sistem|
+:Catat waktu keluar;
+:Hitung durasi (dibulatkan ke atas, minimal 1 jam);
+:Hitung biaya tarif progresif;
+
+|Petugas Parkir|
+:Tampilkan detail kendaraan, slot,\nwaktu masuk/keluar, durasi, total biaya;
+
+|Pengendara|
+:Bayar sesuai total biaya;
+
+|Petugas Parkir|
+:Klik "Selesaikan Transaksi";
+
+|Sistem|
+:Ubah status tiket menjadi SELESAI;
+:Kosongkan slot parkir;
+:Hapus tiket dari daftar tiket aktif;
+:Simpan tiket ke database;
+
+|Petugas Parkir|
+:Tampilkan notifikasi transaksi berhasil;
+
+|Pengendara|
+:Meninggalkan area parkir;
+stop
+@enduml

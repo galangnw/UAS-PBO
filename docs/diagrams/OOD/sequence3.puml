@@ -1,4 +1,5 @@
 @startuml
+hide footbox
 skinparam sequenceMessageAlign center
 skinparam responseMessageBelowArrow true
 autonumber
@@ -8,34 +9,45 @@ participant "Antarmuka\n(Pengaturan Master Parkir)" as UI
 participant ":AdminKampus" as AK
 participant ":ZonaParkir" as Zona
 participant ":TarifProgresif" as Tarif
+participant ":DatabasePenyimpananMaster" as Master
 
 Admin -> UI : pilih zona atau tarif,\nisi perubahan, klik "Simpan Perubahan"
 
 alt perubahan kapasitas zona
   UI -> AK : ubahKapasitas(zona, kapasitasBaru)
-  AK -> Zona : hitungSlotTerisi()
-  Zona --> AK : jumlahTerisi
+  AK -> Zona : ubahKapasitas(kapasitasBaru)
 
-  alt kapasitasBaru < 0 atau kapasitasBaru < jumlahTerisi (A1)
+  alt kapasitasBaru < 0 atau kapasitasBaru < slot terisi (A1)
+    Zona --> AK : throw IllegalArgumentException
     AK --> UI : throw IllegalArgumentException
     UI --> Admin : tampilkan pesan penolakan,\nminta menunggu slot kosong
   else kapasitas valid
-    AK -> Zona : tambahSlot(s) atau kurangi slot kosong
+    Zona -> Zona : tambah slot bernomor lanjutan\natau hapus slot kosong dari belakang
     Zona --> AK : selesai
     AK --> UI : berhasil
-    UI --> Admin : tampilkan konfirmasi tersimpan
+    UI -> Master : simpanZonaDanSlot(zona)
+
+    alt gagal mengakses penyimpanan
+      Master --> UI : throw UncheckedIOException
+      UI --> Admin : tampilkan pesan\n"Gagal mengakses penyimpanan data"
+    else tersimpan
+      Master --> UI : selesai
+      UI --> Admin : tampilkan konfirmasi tersimpan
+    end
   end
 
 else perubahan tarif
-  UI -> AK : ubahTarif(tarifBaru)
+  UI -> AK : ubahTarif(tarif, jamPertama, jamBerikutnya)
 
   alt nominal negatif
     AK --> UI : throw IllegalArgumentException
     UI --> Admin : tampilkan pesan\n"Nominal tidak boleh negatif"
   else nominal valid
-    AK -> Tarif : perbarui tarifJamPertama dan tarifJamBerikutnya
-    Tarif --> AK : selesai
+    AK -> Tarif : setTarifJamPertama(jamPertama)
+    AK -> Tarif : setTarifJamBerikutnya(jamBerikutnya)
     AK --> UI : berhasil
+    UI -> Master : simpanTarif(tarif)
+    Master --> UI : selesai
     UI --> Admin : tampilkan konfirmasi tersimpan
   end
 end

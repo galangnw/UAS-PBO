@@ -4,7 +4,6 @@ skinparam activity {
   BorderColor #555555
 }
 skinparam ActivityDiamondBackgroundColor #FFFBE6
-skinparam ConditionEndStyle hline
 
 |Admin Kampus|
 start
@@ -24,6 +23,7 @@ endif
 
 |Sistem|
 :Perbarui data kapasitas zona\natau tarif progresif;
+:Simpan perubahan ke database;
 
 |Admin Kampus|
 :Tampilkan konfirmasi tersimpan;

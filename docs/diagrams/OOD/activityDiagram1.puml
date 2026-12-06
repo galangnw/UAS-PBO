@@ -1,0 +1,51 @@
+@startuml
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor #555555
+}
+skinparam ActivityDiamondBackgroundColor #FFFBE6
+
+|Pengendara|
+start
+:Tiba di gerbang masuk;
+:Sebutkan plat nomor dan jenis kendaraan;
+
+|Petugas Parkir|
+:Input plat nomor dan pilih jenis kendaraan;
+:Klik "Proses Masuk";
+
+|Sistem|
+:Validasi plat nomor;
+if (Plat masih berstatus aktif?) then (ya)
+  :Lempar KendaraanSudahParkirException;
+  |Petugas Parkir|
+  :Tampilkan pesan error validasi;
+  stop
+else (tidak)
+endif
+
+|Sistem|
+:Cari zona sesuai jenis kendaraan\nyang belum penuh;
+if (Zona tersedia?) then (tidak)
+  :Lempar ParkingFullException;
+  |Petugas Parkir|
+  :Tampilkan peringatan\n"Area Parkir Penuh untuk Jenis Kendaraan Ini";
+  stop
+else (ya)
+endif
+
+|Sistem|
+:Ambil slot kosong pertama;
+:Ubah status slot menjadi Terisi;
+:Buat kode tiket;
+:Catat waktu masuk dan buat tiket (status AKTIF);
+:Simpan tiket ke database;
+
+|Petugas Parkir|
+:Tampilkan kode tiket dan nomor slot;
+:Informasikan ke Pengendara;
+
+|Pengendara|
+:Menerima kode tiket dan nomor slot;
+stop
+@enduml
